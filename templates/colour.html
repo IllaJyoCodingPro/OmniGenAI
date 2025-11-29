@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Color Palette Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #bfe6fc; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, select, button { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #007bff; color: white; font-size: 16px; cursor: pointer; border: none; transition: 0.3s; }
+        button:hover { background: #0056b3; }
+        .color-box { width: 100px; height: 100px; display: inline-block; margin: 10px; border-radius: 5px; color: white; font-weight: bold; line-height: 100px; text-align: center; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎨 AI Color Palette Generator</h2>
+    <form id="colorForm">
+        <label>Website Type:</label>
+        <input type="text" id="websiteType" placeholder="e.g. Portfolio, Blog">
+
+        <label>Mood/Vibe:</label>
+        <input type="text" id="mood" placeholder="e.g. Calm, Energetic">
+
+        <label>Preferred Main Color:</label>
+        <input type="text" id="mainColor" placeholder="e.g. Blue, Red">
+
+        <label>Brightness:</label>
+        <select id="brightness">
+            <option value="Bright">Bright</option>
+            <option value="Pastel">Pastel</option>
+            <option value="Dark">Dark</option>
+        </select>
+
+        <button type="button" onclick="generatePalette()">Generate Palette</button>
+    </form>
+
+    <h3>Generated Colors:</h3>
+    <div id="colorPalette"></div>
+</div>
+
+<script>
+    function generatePalette() {
+        let websiteType = document.getElementById("websiteType").value;
+        let mood = document.getElementById("mood").value;
+        let mainColor = document.getElementById("mainColor").value;
+        let brightness = document.getElementById("brightness").value;
+
+        fetch("/generate_palette", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ websiteType, mood, mainColor, brightness })
+        })
+        .then(response => response.json())
+        .then(colors => {
+            let paletteDiv = document.getElementById("colorPalette");
+            paletteDiv.innerHTML = ""; // Clear previous results
+
+            if (colors.length === 0) {
+                paletteDiv.innerHTML = "<p style='color: red;'>⚠️ Failed to generate colors. Try again!</p>";
+                return;
+            }
+
+            colors.forEach(color => {
+                let colorBox = document.createElement("div");
+                colorBox.className = "color-box";
+                colorBox.style.backgroundColor = color.hex;
+                colorBox.textContent = color.hex;
+                paletteDiv.appendChild(colorBox);
+            });
+        })
+        .catch(error => console.error("Error:", error));
+    }
+</script>
+
+</body>
+</html>

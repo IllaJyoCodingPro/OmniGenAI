@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Style Transfer</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #87CEEB, #ffffff);
+            text-align: center;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 50%;
+            margin: auto;
+        }
+
+        input[type="file"], select {
+            width: 90%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: #008CBA;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background: #005f73;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h2>Upload a Video for Style Transfer</h2>
+    <div class="container">
+        <form id="uploadForm" enctype="multipart/form-data">
+            <input type="file" id="video" name="video" accept="video/*" required>
+            
+            <label for="style">Select Style:</label>
+            <select id="style" name="style">
+                <option value="cartoon">Cartoon</option>
+                <option value="painting">Painting</option>
+                <option value="hd">HD Enhancement</option>
+                <option value="drawing">Drawing Effect</option>
+                <option value="hologram">Hologram</option>
+                <option value="watercolor">Watercolor</option>
+                <option value="oil_painting">Oil Painting</option>
+            </select>
+            
+            <button type="submit" class="btn">Upload & Convert</button>
+        </form>
+    </div>
+    
+    <div id="result" class="container hidden">
+        <h3>Processed Video:</h3>
+        <video id="outputVideo" controls></video>
+        <a id="downloadLink" class="btn" download>Download Processed Video</a>
+    </div>
+    
+    <script>
+        $("#uploadForm").on("submit", function(event) {
+            event.preventDefault();
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: "/upload",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $("#outputVideo").attr("src", response.video_url);
+                    $("#downloadLink").attr("href", response.video_url);
+                    $("#result").removeClass("hidden");
+                },
+                error: function() {
+                    alert("Failed to upload video");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Background Removal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        #video-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        video {
+            border: 2px solid #ccc;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+            width: 400px;
+        }
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: block;
+        }
+        button:hover {
+            background-color: #367C39;
+        }
+        #download-btn {
+            display: none; /* Initially hidden */
+            background-color: #007BFF;
+        }
+        #download-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Video Background Removal</h1>
+    <input type="file" id="video-input" accept="video/*">
+    <button onclick="uploadVideo()">Upload & Process</button>
+
+    <div id="video-container">
+        <div>
+            <h2>Original Video</h2>
+            <video id="original-video" controls></video>
+        </div>
+    </div>
+
+    <button id="download-btn">Download Processed Video</button>
+
+    <script>
+        function uploadVideo() {
+            const input = document.getElementById('video-input');
+            const file = input.files[0];
+
+            if (!file) {
+                alert("Please select a video file.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('video', file);
+
+            const originalVideo = document.getElementById('original-video');
+            originalVideo.src = URL.createObjectURL(file);
+            originalVideo.load();
+
+            fetch('/process_video', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const downloadBtn = document.getElementById('download-btn');
+                const videoURL = URL.createObjectURL(blob);
+                
+                downloadBtn.style.display = "block"; // Show download button
+                downloadBtn.onclick = () => {
+                    const a = document.createElement("a");
+                    a.href = videoURL;
+                    a.download = "processed_video.mp4";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                };
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+</body>
+</html>

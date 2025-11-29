@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Translator</title>
+    <style>
+        /* General Page Styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #fff, #7a9bc0);
+            color: black;
+            text-align: center;
+            padding: 20px;
+            transition: background 0.5s ease-in-out;
+        }
+
+        h1 {
+            font-size: 32px;
+            text-transform: uppercase;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+
+        /* Container Styling */
+        .container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 500px;
+            margin: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            animation: slideIn 1s ease-in-out;
+        }
+
+        /* Text Area Styling */
+        textarea {
+            width: 90%;
+            height: 100px;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 8px;
+            resize: none;
+            outline: none;
+            transition: transform 0.2s ease-in-out;
+        }
+        textarea:focus {
+            transform: scale(1.05);
+        }
+
+        /* Dropdown Styling */
+        select {
+            width: 90%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+        }
+
+        /* Button Styling */
+        .translate-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #0057b7;
+            color: white;
+            transition: transform 0.2s ease-in-out, background 0.3s ease-in-out;
+        }
+        .translate-btn:hover {
+            background: #003580;
+            transform: scale(1.1);
+        }
+
+        /* Result Styling */
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            font-size: 18px;
+            color: #000;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            word-wrap: break-word;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Language Translator</h1>
+    <div class="container">
+        <textarea id="inputText" placeholder="Enter text to translate..."></textarea>
+
+        <br>
+        <select id="languageSelect">
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
+            <option value="German">German</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Japanese">Japanese</option>
+        </select>
+
+        <br>
+        <button class="translate-btn" onclick="translateText()">Translate</button>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function translateText() {
+            const text = document.getElementById("inputText").value;
+            const language = document.getElementById("languageSelect").value;
+
+            if (!text.trim()) {
+                alert("Please enter text to translate!");
+                return;
+            }
+
+            fetch("http://127.0.0.1:5000/translate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: text, language: language })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("result").innerHTML = `<b>Error:</b> ${data.error}`;
+                } else {
+                    document.getElementById("result").innerHTML = `<b>Translated:</b> ${data.translated}`;
+                }
+            })
+            .catch(error => console.error("Error:", error));
+        }
+    </script>
+
+</body>
+</html>

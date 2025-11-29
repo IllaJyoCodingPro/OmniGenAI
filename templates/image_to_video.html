@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Video Converter</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(120deg, #87CEFA, #E0FFFF);
+            color: #333;
+            margin: 0;
+            padding: 0;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            animation: slideUp 1s ease-out;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            background: #4682B4;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            animation: pulse 1s infinite;
+        }
+
+        button:hover {
+            background: #4169E1;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #loading {
+            font-size: 18px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🎥 Convert Images to Video</h2>
+        <input type="file" id="imageUpload" accept="image/*">
+        <button onclick="uploadImage()">Upload Image</button>
+        <p id="count">Images Uploaded: 0</p>
+
+        <select id="animationType">
+            <option value="fade">Fade Transition</option>
+            <option value="zoom">Zoom In & Out</option>
+            <option value="rotate">Rotate Effect</option>
+            <option value="left_right">Left to Right</option>
+            <option value="up_down">Up to Down</option>
+            <option value="blur">Blur Effect</option>
+            <option value="color_shift">Color Shift</option>
+            <option value="shake">Shake Effect</option>
+            <option value="wave">Wave Effect</option>
+            <option value="brightness">Brightness Adjustment</option>
+        </select>
+        <button onclick="processVideo()">Generate Video</button>
+        
+        <!-- Processing Message -->
+        <div id="loading" class="hidden">Processing Video...</div>
+
+        <!-- Download Video Button (Initially Hidden) -->
+        <a id="downloadButton" class="hidden" href="#" download="output.mp4">
+            <button>📥 Download Video</button>
+        </a>
+    </div>
+
+    <script>
+        function uploadImage() {
+            var fileInput = document.getElementById("imageUpload");
+            if (!fileInput.files.length) {
+                alert("Please select an image first.");
+                return;
+            }
+    
+            var formData = new FormData();
+            formData.append("image", fileInput.files[0]);
+    
+            $.ajax({
+                url: "/upload",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $("#count").text("Images Uploaded: " + response.count);
+                },
+                error: function(xhr) {
+                    alert("Upload failed. Please try again.");
+                }
+            });
+        }
+
+        function processVideo() {
+            $("#loading").removeClass("hidden"); // Show processing message
+
+            $.post("/process_video")
+                .done(function() {
+                    $("#loading").addClass("hidden"); // Hide loading message
+                    $("#downloadButton").removeClass("hidden"); // Show download button
+                    $("#downloadButton").attr("href", "static/output.mp4"); // Set download link
+                })
+                .fail(function(xhr) {
+                    alert("Error processing video. Please try again.");
+                    $("#loading").addClass("hidden"); // Hide loading message
+                });
+        }
+    </script>        
+</body>
+</html>

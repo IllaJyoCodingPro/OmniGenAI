@@ -1,0 +1,8 @@
+.env 
+myenv/ 
+node_modules/ 
+*.key 
+*.token 
+__pycache__/ 
+output/ 
+outputs/ 

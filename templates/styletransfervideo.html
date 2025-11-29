@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Style Transfer</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #87CEEB, #ffffff);
+            text-align: center;
+            color: #333;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 32px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 50%;
+            margin: auto;
+        }
+
+        input[type="file"], select {
+            width: 90%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: #008CBA;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+            transition: background 0.3s ease-in-out;
+        }
+
+        .btn:hover {
+            background: #005f73;
+        }
+
+        .video-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h2>Upload a Video for Style Transfer</h2>
+    <div class="container">
+        <form id="uploadForm" enctype="multipart/form-data">
+            <label for="video">Select Video:</label>
+            <input type="file" id="video" name="video" accept="video/*" required>
+            
+            <label for="style">Select Style:</label>
+            <select id="style" name="style">
+                <option value="cartoon">Cartoon</option>
+                <option value="anime">Anime</option>
+                <option value="sepia">Sepia</option>
+                <option value="grayscale">Grayscale</option>
+            </select>
+            
+            <button type="submit" class="btn">Upload & Convert</button>
+        </form>
+    </div>
+    
+    <div id="result" class="container hidden">
+        <h3>Processed Video:</h3>
+        <br>
+        <a id="downloadLink" class="btn" download>Download Here</a>
+    </div>
+    
+    <script>
+        $("#uploadForm").submit(function(event) {
+            event.preventDefault();
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: "/upload",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $("#downloadLink").attr("href", response.video_url);
+                    $("#result").removeClass("hidden");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Text Captioning</title>
+    <style>
+        /* Sky Blue & White Theme */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #87CEEB, #ffffff);
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            margin: auto;
+        }
+        h1 {
+            color: #333;
+        }
+        .upload-box {
+            margin: 20px 0;
+        }
+        input[type="file"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            margin-top: 10px;
+            background-color: #008CBA;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #005f7a;
+        }
+        #imagePreview img {
+            max-width: 100%;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+        #captionText {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Image to Text Captioning</h1>
+        <div class="upload-box">
+            <input type="file" id="imageInput" accept="image/*">
+            <button onclick="uploadImage()">Generate Caption</button>
+        </div>
+        <div id="imagePreview"></div>
+        <p id="captionText"></p>
+    </div>
+
+    <script>
+        function uploadImage() {
+            let input = document.getElementById("imageInput").files[0];
+            if (!input) {
+                alert("Please select an image first!");
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append("image", input);
+
+            document.getElementById("captionText").innerText = "Generating caption... ⏳";
+
+            fetch("/upload", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("captionText").innerText = "📝 Caption: " + data.caption;
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                document.getElementById("captionText").innerText = "Error generating caption.";
+            });
+
+            // Display selected image preview
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("imagePreview").innerHTML = `<img src="${e.target.result}" alt="Uploaded Image">`;
+            };
+            reader.readAsDataURL(input);
+        }
+    </script>
+
+</body>
+</html>
