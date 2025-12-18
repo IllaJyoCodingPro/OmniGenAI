@@ -27,7 +27,7 @@ image_bp = Blueprint('image', _name_, template_folder="templates")
 CORS(app)  # Enable Cross-Origin Resource Sharing
 
 # Replace this with your Hugging Face API Key
-API_KEY = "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"
+API_KEY = ""
 API_URL = "https://api-inference.huggingface.co/models/runwayml/stable-diffusion-v1-5"
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}"

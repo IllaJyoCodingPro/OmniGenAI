@@ -130,7 +130,7 @@ def extract_code(response):
 
     return "\n".join(code_lines).strip() if code_lines else response.strip()
 # ✅ Image Generation with Hugging Face API
-HF_API_KEY = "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"
+HF_API_KEY = ""
 HF_API_URL = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-2-1"
 HEADERS = {"Authorization": f"Bearer {HF_API_KEY}"}
 def generate_image(prompt):
